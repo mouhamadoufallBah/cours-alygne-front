@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  body {
+    background: #faf9f5;
+    @apply antialiased bg-background text-foreground;
+    font-family: system-ui, sans-serif;
+  }
+  button, a { @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-800; }
+  button:not(:disabled) { cursor: pointer; }
+  button:disabled { @apply opacity-50; }
+  code { @apply font-mono text-sm; }
+  @media print { body { background: white; } }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer components {
+  .page-title { @apply font-serif text-4xl leading-tight font-bold sm:text-5xl; }
+  .byline { @apply mt-2 text-sm text-stone-600; }
+  .text-link { @apply text-red-900 underline decoration-red-900/40 underline-offset-4 hover:decoration-red-900; }
+  .lesson-link { @apply grid grid-cols-[1.75rem_1fr] items-baseline gap-x-2 gap-y-1 px-1 py-3 hover:bg-stone-100 sm:grid-cols-[2rem_1fr_auto] sm:px-2; }
+  .lesson-name { @apply font-medium; }
+  .lesson-concept { @apply col-start-2 text-sm text-stone-600 sm:col-start-3 sm:text-right; }
+  .demo-sheet { @apply border border-stone-300 bg-white p-4 sm:p-6 print:border-0 print:p-0; }
+  .tile { @apply border-b border-stone-200 py-3; }
+  .action { @apply inline-flex min-h-10 items-center justify-center rounded-sm bg-red-800 px-3 py-2 text-sm font-semibold text-white hover:bg-red-950; }
+  .secondary { @apply inline-flex min-h-10 items-center justify-center rounded-sm border border-stone-400 bg-white px-3 py-2 text-sm font-semibold hover:bg-stone-100; }
+  .field { @apply w-full rounded-sm border border-stone-400 bg-white px-3 py-2 focus:outline-red-800; }
+  .label { @apply grid gap-1.5 text-sm font-semibold; }
+  .badge { @apply text-sm font-semibold text-red-900; }
+  .stack { @apply grid gap-4; }
+  .row { @apply flex flex-wrap items-center gap-2.5; }
+  .metric { @apply text-3xl font-bold tracking-tight tabular-nums sm:text-4xl; }
+  .muted { @apply text-sm text-stone-600; }
+  .error { @apply text-sm font-medium text-red-900; }
+  .register { @apply w-full border-collapse text-left text-sm; }
+  .register th, .register td { @apply border-b border-stone-200 py-3 pr-2 align-top; }
+  .register th { @apply text-stone-600; }
+  .ticket { @apply grid content-start gap-4 border border-stone-300 bg-stone-50 p-4; }
+  .ticket-total { @apply flex flex-wrap justify-between gap-2 border-t border-dashed border-stone-400 pt-3; }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  --background: #f8f4e8;
+  --foreground: #24382b;
+
+  --card: #fffcf5;
+  --card-foreground: #24382b;
+
+  --popover: #fffcf5;
+  --popover-foreground: #24382b;
+
+  --primary: #294d36;
+  --primary-foreground: #ffffff;
+
+  --secondary: #dccba5;
+  --secondary-foreground: #294d36;
+
+  --muted: #ede9db;
+  --muted-foreground: #606b5d;
+
+  --accent: #dce8d5;
+  --accent-foreground: #294d36;
+
+  --destructive: #b91c1c;
+
+  --border: #e2dac7;
+  --input: #e2dac7;
+  --ring: #618568;
+
+  --chart-1: #294d36;
+  --chart-2: #618568;
+  --chart-3: #a4c99b;
+  --chart-4: #dccba5;
+  --chart-5: #a38b58;
+
+  --sidebar: #f0ecdf;
+  --sidebar-foreground: #24382b;
+  --sidebar-primary: #294d36;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dce8d5;
+  --sidebar-accent-foreground: #294d36;
+  --sidebar-border: #e2dac7;
+  --sidebar-ring: #618568;
+}
+
+.dark {
+  --background: #142219;
+  --foreground: #f8f4e8;
+
+  --card: #1c2d22;
+  --card-foreground: #f8f4e8;
+
+  --popover: #1c2d22;
+  --popover-foreground: #f8f4e8;
+
+  --primary: #a4c99b;
+  --primary-foreground: #142219;
+
+  --secondary: #354b3b;
+  --secondary-foreground: #f8f4e8;
+
+  --muted: #26392c;
+  --muted-foreground: #adb daf;
+
+  --accent: #354b3b;
+  --accent-foreground: #a4c99b;
+
+  --destructive: #f87171;
+
+  --border: #354b3b;
+  --input: #354b3b;
+  --ring: #a4c99b;
+
+  --chart-1: #a4c99b;
+  --chart-2: #618568;
+  --chart-3: #dccba5;
+  --chart-4: #e8b878;
+  --chart-5: #82b5a1;
+
+  --sidebar: #18291e;
+  --sidebar-foreground: #f8f4e8;
+  --sidebar-primary: #a4c99b;
+  --sidebar-primary-foreground: #142219;
+  --sidebar-accent: #354b3b;
+  --sidebar-accent-foreground: #a4c99b;
+  --sidebar-border: #354b3b;
+  --sidebar-ring: #a4c99b;
+}
