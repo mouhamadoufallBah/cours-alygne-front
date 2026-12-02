@@ -24,8 +24,10 @@ import {
 } from "lucide-react";
 import { MeetParticipantTile } from "@/components/lives/MeetParticipantTile";
 import { MeetStudioDock } from "@/components/lives/MeetStudioDock";
+import { ReactionBarAndOverlay } from "@/components/lives/ReactionBarAndOverlay";
 
 function AdaptiveClassroomStage({
+  sessionId,
   waitingList,
   isDrawerOpen,
   onToggleDrawer,
@@ -78,13 +80,20 @@ function AdaptiveClassroomStage({
         </div>
       )}
 
-      <div className="pointer-events-none absolute bottom-3 inset-x-0 px-3 z-10">
-        <MeetStudioDock
-          waitingCount={waitingList.length}
-          isDrawerOpen={isDrawerOpen}
-          onToggleDrawer={onToggleDrawer}
-          onLeave={onLeave}
-        />
+      <div className="pointer-events-none absolute bottom-3 inset-x-0 px-3 z-10 flex items-center justify-center gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+          <MeetStudioDock
+            waitingCount={waitingList.length}
+            isDrawerOpen={isDrawerOpen}
+            onToggleDrawer={onToggleDrawer}
+            onLeave={onLeave}
+          />
+          <ReactionBarAndOverlay
+            roomKey={sessionId}
+            senderName="Professeur"
+            showButtons={false}
+          />
+        </div>
       </div>
     </div>
   );
@@ -131,12 +140,9 @@ export default function TeacherLiveRoom() {
     fetchInitialWaiting();
 
     socket.connect();
-    
     socket.emit("join_live_room", sessionId);
 
     socket.on("new_waiting_participant", (newParticipant) => {
-        console.log('new particpant');
-        
       setWaitingList((prev) => {
         if (prev.some((item) => item.id === newParticipant.id)) return prev;
         return [...prev, newParticipant];
@@ -215,7 +221,6 @@ export default function TeacherLiveRoom() {
 
   return (
     <div className="h-screen flex flex-col bg-background text-foreground overflow-hidden">
-      {/* En-tête compact */}
       <header className="h-14 px-4 flex items-center justify-between bg-card/80 backdrop-blur border-b border-border shrink-0">
         <div className="flex items-center gap-3">
           <Button
@@ -235,7 +240,6 @@ export default function TeacherLiveRoom() {
           </Badge>
         </div>
 
-        {/* Notification rapide d'arrivée */}
         {latestToast && (
           <div className="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-full bg-card border border-border shadow-sm text-xs">
             <span className="truncate max-w-[180px]">
@@ -259,7 +263,6 @@ export default function TeacherLiveRoom() {
         )}
       </header>
 
-      {/* Corps principal */}
       <main className="flex-1 flex min-h-0 p-3 gap-3">
         <div className="flex-1 flex flex-col min-w-0">
           <LiveKitRoom
@@ -272,6 +275,7 @@ export default function TeacherLiveRoom() {
             className="flex-1 flex flex-col min-h-0"
           >
             <AdaptiveClassroomStage
+              sessionId={sessionId}
               waitingList={waitingList}
               isDrawerOpen={isDrawerOpen}
               onToggleDrawer={() => setIsDrawerOpen((prev) => !prev)}

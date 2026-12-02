@@ -182,3 +182,30 @@
   --sidebar-border: #354b3b;
   --sidebar-ring: #a4c99b;
 }
+
+@keyframes meetFloatHeart {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) translateX(0px) scale(0.75);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-10px) translateX(-8px) scale(1.08);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-110px) translateX(10px) scale(1);
+  }
+  85% {
+    opacity: 0.85;
+    transform: translateY(-210px) translateX(-6px) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-260px) translateX(4px) scale(0.85);
+  }
+}
+
+.animate-meet-heart {
+  animation: meetFloatHeart 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
