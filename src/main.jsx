@@ -21,7 +21,7 @@ import Login from './pages/auth/Login'
 import ProtectedRoute from './pages/auth/ProtectedRoute'
 import ProfilePage from './pages/auth/ProfilePage'
 import StudentLayout from './components/layouts/StudentLayout'
-import CreateCourseForm from './components/courses/CreateCourseForm'
+import CreateCourseForm from './pages/teachers/CreateCourseForm'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

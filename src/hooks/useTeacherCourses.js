@@ -1,34 +1,62 @@
+
 import { useState, useEffect } from "react";
 import api from "@/services/api";
-import { useAuth } from "@/contexts/AuthContext";
 
-export function useTeacherCourses({ page = 1, per_page = 8 } = {}) {
-  const { isAuthenticated } = useAuth();
+export function useTeacherCourses({
+  page = 1,
+  perPage = 8,
+  search = "",
+} = {}) {
   const [courses, setCourses] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(isAuthenticated);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
     let ignore = false;
 
-    (async () => {
+    const timer = setTimeout(async () => {
       setLoading(true);
+      setError(null);
+
       try {
-        const { data } = await api.get(`/courses/teacher/my-courses?page=${page}&per_page=${per_page}`);
+        const res = await api.get("/courses/teacher/my-courses", {
+          params: {
+            page,
+            perPage,
+            search: search.trim(),
+          },
+        });
+
+        const payload = res?.data?.data ?? res?.data;
+
         if (!ignore) {
-          setCourses(data?.data?.courses ?? []);
-          setTotalPages(data?.data?.pagination?.total_pages ?? 1);
+          setCourses(payload?.courses ?? []);
+          setTotalPages(payload?.pagination?.total_pages ?? 1);
         }
       } catch (err) {
-        console.error(err);
+        if (!ignore) {
+          setError(
+            err.response?.data?.error?.message ||
+              "Impossible de charger vos cours."
+          );
+          setCourses([]);
+        }
       } finally {
         if (!ignore) setLoading(false);
       }
-    })();
+    }, 350);
 
-    return () => { ignore = true; };
-  }, [isAuthenticated, page, per_page]);
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [page, perPage, search]);
 
-  return { courses, totalPages, loading };
+  return {
+    courses,
+    totalPages,
+    loading,
+    error,
+  };
 }

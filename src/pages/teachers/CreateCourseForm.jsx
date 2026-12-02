@@ -8,13 +8,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowRight, ArrowLeft, CheckCircle2, Plus, Trash2, FileText, Clock } from "lucide-react";
 import { toast } from "sonner";
 
-const CATEGORIES = [
-  { id: 1, label: "Développement Web" },
-  { id: 2, label: "Design" },
-  { id: 3, label: "Marketing" },
-  { id: 4, label: "Business" },
-  { id: 5, label: "Cybersécurité" },
-];
+const CATEGORIES = {
+  1: "Développement Web",
+  2: "Développement Mobile",
+  3: "Data Science",
+  4: "Intelligence Artificielle",
+  5: "Cybersécurité",
+  6: "Cloud Computing",
+  7: "DevOps",
+  8: "Design & UX/UI",
+  9: "Marketing Digital",
+  10: "Business & Entrepreneuriat",
+  11: "Réseaux & Systèmes",
+  12: "Blockchain & Crypto",
+};
 
 export default function CreateCourseForm() {
   const navigate = useNavigate();
@@ -100,7 +107,14 @@ export default function CreateCourseForm() {
             duree: lesson.duree ? Number(lesson.duree) : null,
           });
         }
+
+        const { data: pubRes } = await api.post(`/courses/${courseId}/publish`, {
+          id: module.titre,
+        });
+
       }
+
+
 
       toast.success("Cours créé avec succès !");
       navigate("/teacher");
