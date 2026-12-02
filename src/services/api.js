@@ -3,13 +3,19 @@ import axios from "axios";
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   headers: {
-    "Content-Type": "application/json"
-  }
+    "Content-Type": "application/json",
+  },
 });
+
+function notifySessionChange(nextSession) {
+  window.dispatchEvent(
+    new CustomEvent("auth:session-updated", { detail: nextSession })
+  );
+}
 
 api.interceptors.request.use((config) => {
   const storedSession = sessionStorage.getItem("session");
-  
+
   if (storedSession) {
     const session = JSON.parse(storedSession);
     const token = session?.access_token;
@@ -18,7 +24,7 @@ api.interceptors.request.use((config) => {
       config.headers.Authorization = `Bearer ${token}`;
     }
   }
-  
+
   return config;
 });
 
@@ -42,7 +48,6 @@ api.interceptors.response.use(
     const originalRequest = error.config;
 
     if (error.response?.status === 401 && !originalRequest._retry) {
-      
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -59,7 +64,7 @@ api.interceptors.response.use(
 
       try {
         const storedSession = sessionStorage.getItem("session");
-        const session = JSON.parse(storedSession);
+        const session = storedSession ? JSON.parse(storedSession) : null;
 
         if (!session?.refresh_token) {
           throw new Error("Pas de refresh token disponible");
@@ -71,7 +76,8 @@ api.interceptors.response.use(
         );
 
         const newAccessToken = data.data?.access_token || data.access_token;
-        const newRefreshToken = data.data?.refresh_token || data.refresh_token;
+        const newRefreshToken =
+          data.data?.refresh_token || data.refresh_token || session.refresh_token;
 
         const updatedSession = {
           ...session,
@@ -79,16 +85,16 @@ api.interceptors.response.use(
           refresh_token: newRefreshToken,
         };
         sessionStorage.setItem("session", JSON.stringify(updatedSession));
+        notifySessionChange(updatedSession);
 
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-        
+
         processQueue(null, newAccessToken);
         return api(originalRequest);
-
       } catch (refreshError) {
-        // Si le refresh échoue (ex: refresh token expiré), on déconnecte l'utilisateur
         processQueue(refreshError, null);
         sessionStorage.removeItem("session");
+        notifySessionChange(null);
         window.location.href = "/login";
         return Promise.reject(refreshError);
       } finally {

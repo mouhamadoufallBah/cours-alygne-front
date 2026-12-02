@@ -30,7 +30,8 @@ export default function Login() {
 
     async function handleSubmit(event) {
         event.preventDefault();
-
+        console.log("test");
+        
         setErrors({});
         setError("");
         setLoading(true);

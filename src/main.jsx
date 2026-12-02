@@ -1,11 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
 import { Route, Routes, BrowserRouter } from 'react-router'
+import { Toaster } from '@/components/ui/sonner'
+
+import './index.css'
+
 import Home from './pages/Home'
 import CourseDetail from './pages/students/CourseDetail'
 import LessonDetail from './pages/students/LessonDetail'
-import { AuthProvider } from "./contexts/AuthContext";
+import { AuthProvider } from "./contexts/AuthContext"
 import EnrollCourse from './pages/students/EnrollCourse'
 import StudentDashboard from './pages/students/StudentDashboard'
 import TeacherLayout from './components/layouts/TeacherLayout'
@@ -18,38 +21,39 @@ import Login from './pages/auth/Login'
 import ProtectedRoute from './pages/auth/ProtectedRoute'
 import ProfilePage from './pages/auth/ProfilePage'
 import StudentLayout from './components/layouts/StudentLayout'
+import CreateCourseForm from './components/courses/CreateCourseForm'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
+        <Toaster position="top-right" richColors />
+
         <Routes>
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
 
-
           <Route path="/" element={<StudentLayout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/courses/:id" element={<CourseDetail />} />
-            <Route path="/courses/:id/enroll" element={<EnrollCourse />} />
+            <Route index element={<Home />} />
+            <Route path="courses/:id" element={<CourseDetail />} />
+            <Route path="courses/:id/enroll" element={<EnrollCourse />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["learner", "student", "admin"]} />}>
             <Route path="/student" element={<StudentLayout />}>
-              <Route path="/student" element={<StudentDashboard />} />
-              <Route path="/student/courses/:id" element={<CourseDetail />} />
-              <Route path="/student/courses/:id/lessons/:lessonId" element={<LessonDetail />} />
-              <Route path="/student/profile" element={<ProfilePage />} />
-
+              <Route index element={<StudentDashboard />} />
+              <Route path="courses/:id" element={<CourseDetail />} />
+              <Route path="courses/:id/lessons/:lessonId" element={<LessonDetail />} />
+              <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["teacher", "admin"]} />}>
             <Route path="/teacher" element={<TeacherLayout />}>
               <Route index element={<TeacherDashboard />} />
+              <Route path="courses/create" element={<CreateCourseForm />} />
               <Route path="lives" element={<TeacherLives />} />
-              <Route path="/teacher/profile" element={<ProfilePage />} />
-
+              <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Route>
 

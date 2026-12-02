@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useCallback } from "react";
 
 const AuthContext = createContext(null);
 
@@ -8,37 +8,51 @@ export function AuthProvider({ children }) {
     return storedSession ? JSON.parse(storedSession) : null;
   });
 
-  function saveSession(data) {
+  const saveSession = useCallback((data) => {
     sessionStorage.setItem("session", JSON.stringify(data));
     setSession(data);
-  }
+  }, []);
 
-  function updateTokens(accessToken, refreshToken) {
-    if (!session) return;
-    const updatedSession = {
-      ...session,
-      access_token: accessToken,
-      refresh_token: refreshToken,
-    };
-    sessionStorage.setItem("session", JSON.stringify(updatedSession));
-    setSession(updatedSession);
-  }
+  const syncSession = useCallback((updatedSession) => {
+    if (updatedSession) {
+      sessionStorage.setItem("session", JSON.stringify(updatedSession));
+      setSession(updatedSession);
+    } else {
+      sessionStorage.removeItem("session");
+      setSession(null);
+    }
+  }, []);
 
-  function clearSession() {
+  const updateTokens = useCallback((accessToken, refreshToken) => {
+    setSession((prev) => {
+      if (!prev) return null;
+      const updatedSession = {
+        ...prev,
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      };
+      sessionStorage.setItem("session", JSON.stringify(updatedSession));
+      return updatedSession;
+    });
+  }, []);
+
+  const clearSession = useCallback(() => {
     sessionStorage.removeItem("session");
     setSession(null);
-  }
+  }, []);
 
   return (
     <AuthContext.Provider
       value={{
+        session,
         user: session?.user ?? null,
         accessToken: session?.access_token ?? null,
         refreshToken: session?.refresh_token ?? null,
         isAuthenticated: !!session?.access_token,
         saveSession,
-        updateTokens, // 👈 On l'expose
-        clearSession
+        syncSession,
+        updateTokens,
+        clearSession,
       }}
     >
       {children}

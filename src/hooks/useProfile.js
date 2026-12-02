@@ -2,8 +2,20 @@ import { useState, useEffect, useCallback } from "react";
 import api from "@/services/api";
 import { useAuth } from "@/contexts/AuthContext";
 
+function extractUser(payload, fallback) {
+  const raw = payload?.data?.user ?? payload?.data ?? payload;
+  if (!raw || typeof raw !== "object") {
+    return fallback ?? null;
+  }
+  return {
+    ...fallback,
+    ...raw,
+    role: raw?.role ?? fallback?.role,
+  };
+}
+
 export function useProfile() {
-  const { user, saveSession } = useAuth();
+  const { user, session, saveSession } = useAuth();
 
   const [profile, setProfile] = useState(user ?? null);
   const [loading, setLoading] = useState(!user);
@@ -31,7 +43,7 @@ export function useProfile() {
       setProfileError(null);
       try {
         const res = await api.get("/auth/me");
-        const fetchedUser = res?.data?.data ?? res?.data ?? user ?? null;
+        const fetchedUser = extractUser(res?.data, user);
         if (!ignore) {
           setProfile(fetchedUser);
         }
@@ -55,6 +67,25 @@ export function useProfile() {
     };
   }, []);
 
+  const persistUser = useCallback(
+    (updatedUser) => {
+      setProfile(updatedUser);
+      if (typeof saveSession === "function") {
+        const currentStored = JSON.parse(
+          sessionStorage.getItem("session") || "null"
+        );
+        const baseSession = currentStored ?? session;
+        if (baseSession) {
+          saveSession({
+            ...baseSession,
+            user: updatedUser,
+          });
+        }
+      }
+    },
+    [session, saveSession]
+  );
+
   const updateProfile = useCallback(
     async ({ name }) => {
       setSavingProfile(true);
@@ -63,16 +94,12 @@ export function useProfile() {
 
       try {
         const res = await api.patch("/auth/profile", { name });
-        const updatedUser = res?.data?.data ?? {
+        const updatedUser = extractUser(res?.data, {
           ...profile,
           name,
-        };
+        });
 
-        setProfile(updatedUser);
-        if (typeof saveSession === "function") {
-          saveSession({ user: updatedUser });
-        }
-
+        persistUser(updatedUser);
         return { ok: true, data: updatedUser };
       } catch (err) {
         const apiError = err.response?.data?.error;
@@ -91,7 +118,7 @@ export function useProfile() {
         setSavingProfile(false);
       }
     },
-    [profile, saveSession]
+    [profile, persistUser]
   );
 
   const changeEmail = useCallback(
@@ -102,18 +129,25 @@ export function useProfile() {
 
       try {
         const res = await api.post("/auth/email/change", payload);
-        const updatedUser = res?.data?.data ?? {
+        const responseData = res?.data?.data;
+        const apiUser = responseData?.user ?? responseData;
+
+        const updatedUser = {
           ...profile,
-          email: payload.email,
-          email_verified: false,
+          ...(apiUser && typeof apiUser === "object" ? apiUser : {}),
+          role: apiUser?.role ?? profile?.role,
+          email: apiUser?.email ?? payload.email,
+          email_verified: apiUser?.email_verified ?? false,
         };
 
-        setProfile(updatedUser);
-        if (typeof saveSession === "function") {
-          saveSession({ user: updatedUser });
-        }
+        persistUser(updatedUser);
 
-        return { ok: true, data: updatedUser };
+        return {
+          ok: true,
+          data: updatedUser,
+          message: responseData?.message,
+          verificationToken: responseData?.debug?.verification_token,
+        };
       } catch (err) {
         const apiError = err.response?.data?.error;
         if (
@@ -131,7 +165,7 @@ export function useProfile() {
         setChangingEmail(false);
       }
     },
-    [profile, saveSession]
+    [profile, persistUser]
   );
 
   const updatePassword = useCallback(async (payload) => {

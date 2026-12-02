@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useProfile } from "@/hooks/useProfile";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,6 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import {
-  ArrowLeft,
   Save,
   Mail,
   KeyRound,
@@ -47,7 +47,6 @@ function renderFieldErrors(errorsObj, field) {
 
 function NameForm({
   profile,
-  savingProfile,
   profileError,
   profileFieldErrors = {},
   updateProfile,
@@ -66,7 +65,7 @@ function NameForm({
     event.preventDefault();
     const result = await updateProfile({ name });
     if (result?.ok) {
-      onSuccess?.();
+      onSuccess?.(result);
     }
   }
 
@@ -95,7 +94,6 @@ function NameForm({
 
 function EmailForm({
   profile,
-  changingEmail,
   emailError,
   emailFieldErrors = {},
   changeEmail,
@@ -119,7 +117,7 @@ function EmailForm({
     });
     if (result?.ok) {
       setCurrentPassword("");
-      onSuccess?.();
+      onSuccess?.(result);
     }
   }
 
@@ -162,7 +160,6 @@ function EmailForm({
 }
 
 function PasswordForm({
-  updatingPassword,
   passwordError,
   passwordFieldErrors = {},
   updatePassword,
@@ -183,7 +180,7 @@ function PasswordForm({
       setCurrentPassword("");
       setPassword("");
       setPasswordConfirmation("");
-      onSuccess?.();
+      onSuccess?.(result);
     }
   }
 
@@ -241,6 +238,9 @@ function PasswordForm({
 }
 
 export default function ProfilePage() {
+  const navigate = useNavigate();
+  const { clearSession } = useAuth();
+
   const {
     profile,
     loading,
@@ -261,10 +261,6 @@ export default function ProfilePage() {
   const [previewName, setPreviewName] = useState(null);
   const [previewEmail, setPreviewEmail] = useState(null);
   const [nameSuccess, setNameSuccess] = useState("");
-  const [emailSuccess, setEmailSuccess] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
-  const [emailResetKey, setEmailResetKey] = useState(0);
-  const [passwordResetKey, setPasswordResetKey] = useState(0);
 
   const displayName = previewName ?? profile?.name ?? "";
   const displayEmail = previewEmail ?? profile?.email ?? "";
@@ -299,22 +295,6 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-background text-foreground px-4 sm:px-8 py-8">
       <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Retour à l&apos;accueil
-          </Link>
-
-          {profile?.id && (
-            <span className="hidden sm:inline text-xs font-mono text-muted-foreground truncate max-w-[280px]">
-              ID : {profile.id}
-            </span>
-          )}
-        </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <Card className="lg:col-span-4 rounded-2xl">
             <CardHeader className="items-center text-center pb-3">
@@ -430,13 +410,14 @@ export default function ProfilePage() {
               <CardHeader>
                 <CardTitle>Adresse e-mail</CardTitle>
                 <CardDescription>
-                  Changer l&apos;adresse e-mail révoque les sessions actives et demande une vérification.
+                  Changer l&apos;adresse e-mail révoque les sessions actives et
+                  demande une vérification.
                 </CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4">
                 <EmailForm
-                  key={`email-${profile?.id ?? "empty"}-${emailResetKey}`}
+                  key={`email-${profile?.id ?? "empty"}`}
                   profile={profile}
                   changingEmail={changingEmail}
                   emailError={emailError}
@@ -444,22 +425,19 @@ export default function ProfilePage() {
                   changeEmail={changeEmail}
                   onEmailPreview={(val) => {
                     setPreviewEmail(val);
-                    if (emailSuccess) setEmailSuccess("");
                   }}
-                  onSuccess={() => {
-                    setEmailSuccess(
-                      "Demande enregistrée. Vérifiez votre nouvelle adresse e-mail."
-                    );
-                    setEmailResetKey((k) => k + 1);
+                  onSuccess={(result) => {
+                    clearSession();
+                    navigate("/login", {
+                      replace: true,
+                      state: {
+                        message:
+                          result?.message ||
+                          "Adresse modifiée. Vérifiez-la puis reconnectez-vous.",
+                      },
+                    });
                   }}
                 />
-
-                {emailSuccess && (
-                  <p className="text-sm text-primary font-medium flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    {emailSuccess}
-                  </p>
-                )}
               </CardContent>
 
               <CardFooter className="flex justify-end gap-2 border-t pt-4">
@@ -490,23 +468,21 @@ export default function ProfilePage() {
 
               <CardContent className="space-y-4">
                 <PasswordForm
-                  key={passwordResetKey}
                   updatingPassword={updatingPassword}
                   passwordError={passwordError}
                   passwordFieldErrors={passwordFieldErrors}
                   updatePassword={updatePassword}
                   onSuccess={() => {
-                    setPasswordSuccess("Mot de passe mis à jour avec succès.");
-                    setPasswordResetKey((k) => k + 1);
+                    clearSession();
+                    navigate("/login", {
+                      replace: true,
+                      state: {
+                        message:
+                          "Mot de passe modifié. Veuillez vous reconnecter avec votre nouveau mot de passe.",
+                      },
+                    });
                   }}
                 />
-
-                {passwordSuccess && (
-                  <p className="text-sm text-primary font-medium flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    {passwordSuccess}
-                  </p>
-                )}
               </CardContent>
 
               <CardFooter className="flex justify-end gap-2 border-t pt-4">

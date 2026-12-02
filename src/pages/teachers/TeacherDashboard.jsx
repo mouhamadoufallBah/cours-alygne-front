@@ -4,9 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle, BookOpen, Video } from "lucide-react";
 import CoursePagination from "@/components/courses/CoursePagination";
+import { useNavigate } from "react-router-dom";
+
 
 export default function TeacherDashboard() {
   const [page, setPage] = useState(1);
+  const navigate = useNavigate();
+
   
   const [perPage, setPerPage] = useState(8); 
 
@@ -26,10 +30,10 @@ export default function TeacherDashboard() {
             Gérez vos cours et lancez des sessions live.
           </p>
         </div>
-        <Button size="lg" className="gap-2">
-          <PlusCircle size={18} />
-          Créer un cours
-        </Button>
+        <Button size="lg" className="gap-2" onClick={() => navigate("/teacher/courses/create")}>
+  <PlusCircle size={18} />
+  Créer un cours
+</Button>
       </div>
 
       {loading ? (
