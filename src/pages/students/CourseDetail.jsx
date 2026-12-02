@@ -1,6 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen, PlayCircle, Lock } from "lucide-react";
-import Navbar from "../../components/layouts/Navbar";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import { useCourse } from "@/hooks/useCourse";
@@ -46,8 +45,6 @@ export default function CourseDetail() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar isAuthenticated={isAuthenticated} />
-
       <main className="max-w-5xl mx-auto px-6 py-10">
         <Link to={isAuthenticated ? "/student" : "/"} className="flex items-center gap-2 mb-6">
           <ArrowLeft size={18} />

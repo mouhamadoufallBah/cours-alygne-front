@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
-import { Button } from "../../components/ui/button";
-import { Badge } from "../../components/ui/badge";
-import { Card, CardContent } from "../../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
+import { Card, CardContent } from "../components/ui/card";
 import { GraduationCap, BookOpen, Users, ArrowRight } from "lucide-react";
-import Navbar from "../../components/layouts/Navbar";
-import CourseList from "../../components/courses/CourseList";
-import CourseFilters from "../../components/courses/CourseFilters";
-import { useAuth } from "../../contexts/AuthContext";
+import CourseList from "../components/courses/CourseList";
+import CourseFilters from "../components/courses/CourseFilters";
+import { useAuth } from "../contexts/AuthContext";
 import { useCourses } from "@/hooks/useCourses";
 import { useState, useEffect } from "react";
 
@@ -42,8 +41,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar isAuthenticated={isAuthenticated} />
-
       <main>
         <section className="max-w-5xl mx-auto px-6 py-24 text-center">
           <Badge variant="secondary">Plateforme d'apprentissage</Badge>
@@ -119,10 +116,6 @@ export default function Home() {
           />
         </section>
       </main>
-
-      <footer className="border-t py-6 text-center text-sm text-muted-foreground">
-        © 2026 Cours-Alygne. Tous droits réservés.
-      </footer>
     </div>
   );
 }

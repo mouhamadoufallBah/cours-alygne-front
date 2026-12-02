@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
 import { Button } from "../ui/button";
 import {
@@ -42,6 +42,9 @@ export default function Navbar() {
 
     localStorage.setItem("theme", theme);
   }, [theme]);
+
+  const { pathname } = useLocation();
+  const targetPath = pathname === "/" ? "/student" : "/";
 
 
   function getInitials(name) {
@@ -108,15 +111,17 @@ export default function Navbar() {
                   </DropdownMenuLabel>
 
                   <DropdownMenuItem>
-                    <UserRound />
-                    Mon profil
+                    <Link to="/student/profile" className="flex items-center cursor-pointer">
+                      <UserRound />
+                      Mon profil
+                    </Link>
                   </DropdownMenuItem>
-                 <DropdownMenuItem asChild>
-  <Link to="/student" className="flex items-center cursor-pointer">
-    <BookOpen className="mr-2 h-4 w-4" />
-    Mes cours
-  </Link>
-</DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to={targetPath} className="flex items-center cursor-pointer">
+                      <BookOpen className="mr-2 h-4 w-4" />
+                      {pathname === "/" ? "Dashboard" : "Catalogue"}
+                    </Link>
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
 
                 <DropdownMenuSeparator />

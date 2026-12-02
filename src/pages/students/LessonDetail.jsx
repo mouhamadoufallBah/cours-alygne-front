@@ -1,6 +1,5 @@
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CodeXml, Lock } from "lucide-react";
-import Navbar from "../../components/layouts/Navbar";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import { useLesson } from "@/hooks/useLesson";
@@ -53,7 +52,6 @@ export default function LessonDetail() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar isAuthenticated={true} />
 
       <main className="max-w-5xl mx-auto px-6 py-10">
         <Link to={`/courses/${course.id}`} className="flex items-center gap-2 mb-8">

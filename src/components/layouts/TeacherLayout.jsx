@@ -1,5 +1,5 @@
-import { BookOpen, Video, LayoutDashboard, LogOut, Settings, ChevronsUpDown } from "lucide-react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { BookOpen, Video, LayoutDashboard, LogOut, Settings, ChevronsUpDown, Home } from "lucide-react";
+import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import {
   Sidebar,
   SidebarContent,
@@ -20,7 +20,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-    DropdownMenuGroup,
+  DropdownMenuGroup,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -46,8 +46,8 @@ export default function TeacherLayout() {
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton 
-                size="lg" 
+              <SidebarMenuButton
+                size="lg"
                 onClick={() => navigate("/teacher")}
                 className="cursor-pointer"
               >
@@ -70,8 +70,8 @@ export default function TeacherLayout() {
               <SidebarMenu>
                 {menuItems.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton 
-                      isActive={location.pathname === item.url} 
+                    <SidebarMenuButton
+                      isActive={location.pathname === item.url}
                       className="w-full gap-3 cursor-pointer"
                       onClick={() => navigate(item.url)}
                     >
@@ -111,7 +111,6 @@ export default function TeacherLayout() {
                   align="end"
                   sideOffset={4}
                 >
-                  {/* 👈 ENVELOPPE LE LABEL DANS UN GROUPE */}
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="p-0 font-normal">
                       <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
@@ -129,14 +128,26 @@ export default function TeacherLayout() {
                   </DropdownMenuGroup>
 
                   <DropdownMenuSeparator />
-                  
+
                   <DropdownMenuItem>
-                    <Settings className="mr-2 h-4 w-4" />
-                    Paramètres
+                    <Link to="/teacher/profile" className="flex items-center w-full">
+                      <Settings className="mr-2 h-4 w-4" />
+                      Profile
+                    </Link>
+
                   </DropdownMenuItem>
-                  
+
+                  {/* <DropdownMenuSeparator /> */}
+
+                  <DropdownMenuItem>
+                    <Link to="/" className="flex items-center w-full">
+                      <Home className="mr-2 h-4 w-4" />
+                      Accueil
+                    </Link>
+                  </DropdownMenuItem>
+
                   <DropdownMenuSeparator />
-                  
+
                   <DropdownMenuItem onClick={clearSession} className="text-red-500">
                     <LogOut className="mr-2 h-4 w-4" />
                     Déconnexion
@@ -159,7 +170,7 @@ export default function TeacherLayout() {
           </div>
         </header>
         <main className="flex flex-1 flex-col gap-6 p-4 md:p-6 bg-muted/10">
-          <Outlet /> 
+          <Outlet />
         </main>
       </SidebarInset>
     </SidebarProvider>
