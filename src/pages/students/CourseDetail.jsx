@@ -28,7 +28,6 @@ export default function CourseDetail() {
   const totalLessons = modules.reduce((s, m) => s + (m.lessons?.length ?? 0), 0);
   const firstLesson = modules[0]?.lessons?.[0];
 
-  // 👈 On vérifie si l'utilisateur est inscrit à CE cours spécifique
   const isEnrolled = enrollments.some(
     (e) => Number(e.courseId || e.course_id) === Number(course.id)
   );

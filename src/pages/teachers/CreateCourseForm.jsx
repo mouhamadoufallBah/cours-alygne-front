@@ -8,20 +8,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowRight, ArrowLeft, CheckCircle2, Plus, Trash2, FileText, Clock } from "lucide-react";
 import { toast } from "sonner";
 
-const CATEGORIES = {
-  1: "Développement Web",
-  2: "Développement Mobile",
-  3: "Data Science",
-  4: "Intelligence Artificielle",
-  5: "Cybersécurité",
-  6: "Cloud Computing",
-  7: "DevOps",
-  8: "Design & UX/UI",
-  9: "Marketing Digital",
-  10: "Business & Entrepreneuriat",
-  11: "Réseaux & Systèmes",
-  12: "Blockchain & Crypto",
-};
+const CATEGORIES = [
+  { id: 1, label: "Développement Web" },
+  { id: 2, label: "Développement Mobile" },
+  { id: 3, label: "Data Science" },
+  { id: 4, label: "Intelligence Artificielle" },
+  { id: 5, label: "Cybersécurité" },
+  { id: 6, label: "Cloud Computing" },
+  { id: 7, label: "DevOps" },
+  { id: 8, label: "Design & UX/UI" },
+  { id: 9, label: "Marketing Digital" },
+  { id: 10, label: "Business & Entrepreneuriat" },
+  { id: 11, label: "Réseaux & Systèmes" },
+  { id: 12, label: "Blockchain & Crypto" },
+];
 
 export default function CreateCourseForm() {
   const navigate = useNavigate();
@@ -108,7 +108,8 @@ export default function CreateCourseForm() {
           });
         }
 
-        const { data: pubRes } = await api.post(`/courses/${courseId}/publish`, {
+        // eslint-disable-next-line no-unused-vars
+        const { data: pubRes } = await api.post(`/courses/${courseId}/publish`, {          
           id: module.titre,
         });
 

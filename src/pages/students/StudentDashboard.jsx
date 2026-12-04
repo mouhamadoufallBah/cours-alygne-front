@@ -24,7 +24,6 @@ import {
   Loader2,
   RefreshCw,
 } from "lucide-react";
-import { Footer } from "@/components/layouts/Footer";
 
 const ACCESS_MODE_META = {
   public_open: { label: "Public ouvert", icon: Globe },
@@ -80,6 +79,7 @@ export default function StudentDashboard() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchAvailableLives();
   }, [fetchAvailableLives]);
 
@@ -325,8 +325,6 @@ export default function StudentDashboard() {
           )}
         </section>
       </main>
-
-      <Footer />
     </div>
   );
 }

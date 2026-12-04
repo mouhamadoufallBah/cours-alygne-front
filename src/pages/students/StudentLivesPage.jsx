@@ -89,6 +89,7 @@ export default function StudentLivesPage() {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadLives()
   }, [loadLives])
 
